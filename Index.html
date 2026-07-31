@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCLL - Geometry Dash Challenge List</title>
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-panel: #131316;
+            --bg-surface: #1c1c21;
+            --bg-hover: #27272f;
+            --accent-primary: #6366f1;
+            --accent-secondary: #ec4899;
+            --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #27272f;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 4px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            width: 100%;
+            max-width: 1440px;
+            height: 90vh;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .panel {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .sidebar {
+            background: rgba(0,0,0,0.2);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-container {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .logo-container::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--accent-gradient);
+        }
+
+        .logo-container h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 12px 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            position: relative;
+            color: var(--text-muted);
+        }
+
+        .tab.active {
+            color: var(--text-main);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-primary);
+        }
+
+        .tab:not(.active):hover {
+            color: var(--text-main);
+            background: var(--bg-surface);
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-bar::placeholder {
+            color: var(--text-muted);
+        }
+
+        .level-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .level-item {
+            display: flex;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+
+        .level-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.2);
+            color: var(--text-main);
+        }
+
+        .level-item.active span:first-child {
+            color: var(--accent-primary);
+        }
+
+        .level-item:not(.active) {
+            color: var(--text-muted);
+        }
+        
+        .level-item:not(.active):hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        #view-classic { display: block; }
+        #view-rules { display: none; }
+        
+        .level-header h2 {
+            margin: 0 0 12px 0;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .level-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .level-meta span {
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            font-weight: 500;
+        }
+
+        .level-meta span strong {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .level-meta span.tag-badge strong {
+            color: var(--accent-secondary);
+        }
+
+        .description {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .btn-history {
+            background: transparent;
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: var(--accent-primary);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-history:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--accent-primary);
+        }
+
+        .history-list {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: none; 
+            border-left: 3px solid var(--accent-secondary);
+        }
+
+        .history-list.active {
+            display: block;
+            animation: slideDown 0.2s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .history-list ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        .history-list li strong {
+            color: var(--text-main);
+            margin-right: 8px;
+        }
+
+        .history-list li span {
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .video-container:hover img {
+            opacity: 0.8;
+        }
+
+        .play-button {
+            position: absolute;
+            background: var(--accent-primary);
+            color: white;
+            width: 64px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .play-button:hover {
+            transform: scale(1.05) translateY(-2px);
+            background: var(--accent-secondary);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        .rules-page h2 {
+            margin: 0 0 24px 0;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .rules-block {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: var(--radius-md);
+            margin-bottom: 24px;
+            border-top: 3px solid var(--accent-primary);
+        }
+
+        .rules-block h3 {
+            margin: 0 0 16px 0;
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .rules-block ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .rules-block li strong {
+            color: var(--text-main);
+        }
+        
+        .tag-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .tag-grid div {
+            background: var(--bg-panel);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .tag-grid strong {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            margin-right: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .records {
+            border-left: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .records h2 {
+            margin: 0 0 20px 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .no-records {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            margin-top: 60px;
+            padding: 24px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-color);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-panel); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="panel sidebar">
+            <div class="logo-container">
+                <h1>MCLL</h1>
+                <div class="logo-subtitle">Mayo GD Challenge</div>
+            </div>
+
+            <div class="tabs">
+                <span class="tab active" id="tab-classic" onclick="switchMainTab('classic')">Classic</span>
+                <span class="tab" id="tab-rules" onclick="switchMainTab('rules')">Rules</span>
+            </div>
+            
+            <div class="search-container">
+                <span style="color: var(--text-muted); font-size: 14px;">🔍</span>
+                <input type="text" class="search-bar" id="search-input" placeholder="Search levels...">
+            </div>
+
+            <div class="level-list" id="sidebar-level-list"></div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="panel content">
+            <div id="view-classic"></div>
+
+            <div id="view-rules">
+                <div class="rules-page">
+                    <h2>MCLL Guidelines</h2>
+                    <div class="rules-block">
+                        <h3>General Requirements</h3>
+                        <ul>
+                            <li><strong>Length:</strong> Levels must be at max 59 seconds long. And minimum 10 seconds long[cite: 1].</li>
+                            <li><strong>Content:</strong> Levels must NOT have NSFW art[cite: 1].</li>
+                            <li><strong>Standards:</strong> Levels have to have decent quality, both gameplay and decoration[cite: 1].</li>
+                        </ul>
+                    </div>
+                    <div class="rules-block">
+                        <h3>Level Tags Legend</h3>
+                        <div class="tag-grid">
+                            <div><strong>N</strong> Nong song used[cite: 1]</div>
+                            <div><strong>R</strong> Rated Level[cite: 1]</div>
+                            <div><strong>FR</strong> Formerly Rated[cite: 1]</div>
+                            <div><strong>S</strong> Short levels[cite: 1]</div>
+                            <div><strong>P</strong> Pending[cite: 1]</div>
+                            <div><strong>MR</strong> Marked for removal[cite: 1]</div>
+                            <div><strong>C</strong> Carried gameplay[cite: 1]</div>
+                            <div><strong>EP</strong> Epilepsy parts[cite: 1]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Records Sidebar -->
+        <aside class="panel records">
+            <h2>Records</h2>
+            <div id="records-content">
+                <div class="no-records">No records have been submitted yet.</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Load Separated Data File -->
+    <script src="levels.js"></script>
+
+    <script>
+        let currentSelectedId = "template";
+        let searchQuery = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initializeApp();
+            
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderApp(); // Renders search results without sorting on every keystroke
+            });
+        });
+
+        function initializeApp() {
+            // Sort ONLY once on app startup
+            sortLevelsByRank();
+
+            if (levels.length > 0) {
+                currentSelectedId = levels[0].id;
+            }
+            renderApp();
+        }
+
+        // Dedicated sorting function called only when changes occur
+        function sortLevelsByRank() {
+            levels.sort((a, b) => a.rank - b.rank);
+        }
+
+        // Use this function when a rank changes dynamically later on
+        function updateLevelRank(levelId, newRank) {
+            const level = levels.find(l => l.id === levelId);
+            if (level && level.rank !== newRank) {
+                level.rank = newRank;
+                sortLevelsByRank(); // Sort only triggered here
+                renderApp();
+            }
+        }
+
+        function renderApp() {
+            // Filtering does NOT trigger sorting
+            const filteredLevels = levels.filter(level =>
+                level.name.toLowerCase().includes(searchQuery)
+            );
+
+            renderSidebar(filteredLevels);
+
+            const currentLevel = levels.find(l => l.id === currentSelectedId) || filteredLevels[0];
+
+            if (currentLevel) {
+                renderLevel(currentLevel);
+                renderHistory(currentLevel);
+                renderRecords(currentLevel);
+            }
+        }
+
+        function renderSidebar(sidebarLevels) {
+            const sidebarContainer = document.getElementById('sidebar-level-list');
+            sidebarContainer.innerHTML = '';
+
+            sidebarLevels.forEach(lvl => {
+                const item = document.createElement('div');
+                item.className = `level-item ${lvl.id === currentSelectedId ? 'active' : ''}`;
+                item.onclick = () => selectLevel(lvl.id);
+                
+                item.innerHTML = `
+                    <span>#${lvl.rank}</span>
+                    <span>${lvl.name}</span>
+                `;
+                sidebarContainer.appendChild(item);
+            });
+        }
+
+        function renderLevel(level) {
+            const viewContainer = document.getElementById('view-classic');
+            viewContainer.innerHTML = `
+                <div class="level-header">
+                    <h2>${level.name}</h2>
+                    <div class="level-meta">
+                        <span>Creator <strong>${level.creator}</strong></span>
+                        <span>ID <strong>${level.levelId}</strong></span>
+                        <span class="tag-badge">Tags <strong>${level.tags.join(', ')}</strong></span>
+                    </div>
+                </div>
+                
+                <div class="description">
+                    ${level.description}
+                </div>
+
+                <div id="history-section-container"></div>
+
+                <div class="video-container">
+                    <img src="${level.thumbnail}" alt="Level Thumbnail">
+                    <div class="play-button">▶</div>
+                </div>
+            `;
+        }
+
+        function renderHistory(level) {
+            const historyContainer = document.getElementById('history-section-container');
+            if (!historyContainer) return;
+
+            if (level.history && level.history.length > 0) {
+                const historyHtml = level.history.map(h => 
+                    `<li><strong>${h.date}:</strong> ${h.action} ${h.rank ? `<span>${h.rank}</span>` : ''}</li>`
+                ).join('');
+
+                historyContainer.innerHTML = `
+                    <button class="btn-history" onclick="toggleHistory()">
+                        <span>📊</span> Placement History
+                    </button>
+                    
+                    <div class="history-list" id="current-history-box">
+                        <ul>${historyHtml}</ul>
+                    </div>
+                `;
+            } else {
+                historyContainer.innerHTML = '';
+            }
+        }
+
+        function renderRecords(level) {
+            const recordsContainer = document.getElementById('records-content');
+            recordsContainer.innerHTML = `<div class="no-records">No records have been submitted for ${level.name} yet.</div>`;
+        }
+
+        function selectLevel(id) {
+            currentSelectedId = id;
+            switchMainTab('classic');
+            renderApp();
+        }
+
+        function switchMainTab(viewName) {
+            const tabClassic = document.getElementById('tab-classic');
+            const tabRules = document.getElementById('tab-rules');
+            const viewClassic = document.getElementById('view-classic');
+            const viewRules = document.getElementById('view-rules');
+
+            if (viewName === 'classic') {
+                tabClassic.className = 'tab active';
+                tabRules.className = 'tab';
+                viewClassic.style.display = 'block';
+                viewRules.style.display = 'none';
+            } else if (viewName === 'rules') {
+                tabRules.className = 'tab active';
+                tabClassic.className = 'tab';
+                viewRules.style.display = 'block';
+                viewClassic.style.display = 'none';
+                
+                document.querySelectorAll('.level-item').forEach(el => el.classList.remove('active'));
+            }
+        }
+
+        function toggleHistory() {
+            const historyBox = document.getElementById('current-history-box');
+            if (historyBox) {
+                historyBox.classList.toggle('active');
+            }
+        }
+    </script>
+</body>
+</html>
